@@ -1,0 +1,488 @@
+/* 全局重置与响应式基础 */
+* {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    /* 移除移动端点击高亮 */
+    -webkit-tap-highlight-color: transparent; 
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+    overflow: hidden; /* 防止页面整体滚动 */
+    width: 100vw;
+    height: 100vh;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 视图切换 */
+.section {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.section.active {
+    display: flex;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 任务1：上传区域样式 */
+#upload-section {
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+}
+
+#upload-section h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.upload-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    background: rgba(0,0,0,0.4);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.upload-group label {
+    font-size: 14px;
+    color: #ccc;
+}
+
+input[type="file"] {
+    background: #2a2a2a;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: 1px solid #444;
+    color: #fff;
+    width: 100%;
+}
+
+button {
+    background: #1db954;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 28px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(29, 185, 84, 0.3);
+}
+
+button:disabled {
+    background: #555;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.96);
+    opacity: 0.9;
+}
+
+button.secondary {
+    background: transparent;
+    border: 1px solid #555;
+    box-shadow: none;
+}
+
+/* 任务1：播放器和歌词显示区样式 */
+#media-container {
+    width: 100%;
+    max-height: 35vh; /* 竖屏默认占上部约 35% */
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+video {
+    width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+audio {
+    width: 90%;
+    height: 40px;
+}
+
+/* 歌词容器滚动与渐变遮罩 */
+#lyric-container {
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+    /* 上下留白，确保首尾歌词能滚动到屏幕中央 */
+    padding: 50% 20px; 
+    scroll-behavior: smooth;
+    /* 渐变遮罩边缘虚化效果 */
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+
+/* 隐藏滚动条 */
+#lyric-container::-webkit-scrollbar {
+    display: none;
+}
+
+#lyric-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.lyric-line {
+    font-size: var(--lyric-font-size, 16px);
+    font-family: var(--lyric-font-family, sans-serif);
+    color: #777;
+    text-align: center;
+    -webkit-transition: all 0.3s ease;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    max-width: 90%;
+    word-break: break-word;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lyric-line:active {
+    background: rgba(255,255,255,0.1);
+}
+
+.lyric-line.active {
+    color: var(--lyric-color, #1db954);
+    font-size: calc(var(--lyric-font-size, 16px) * 1.375);
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(0,0,0,0.4);
+    -webkit-transform: scale(1.05);
+    transform: scale(1.05);
+}
+
+/* 任务3：控制面板 */
+#controls {
+    padding: 15px 20px;
+    background: #181818;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /* 适配 iPhone 底部安全区 */
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    border-top: 1px solid #2a2a2a;
+    z-index: 10;
+}
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #aaa;
+    font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+    flex: 1;
+    height: 4px;
+    -webkit-appearance: none;
+    background: #444;
+    border-radius: 2px;
+    outline: none;
+    position: relative;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1db954;
+    cursor: pointer;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+    -webkit-transition: -webkit-transform 0.1s;
+    transition: transform 0.1s;
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+    -webkit-transform: scale(1.3);
+    transform: scale(1.3);
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.speed-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+select {
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid #444;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* 响应式：横屏模式适配 */
+@media (orientation: landscape) and (max-height: 600px) {
+    #player-section {
+        flex-direction: row;
+    }
+    #media-container {
+        width: 50%;
+        max-height: 100vh;
+        background: #000;
+    }
+    #lyric-container {
+        width: 50%;
+        /* 横屏时留白减少 */
+        padding: 25% 20px;
+        padding-bottom: 80px; /* 留出底部控制栏空间 */
+    }
+    #controls {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 50%; /* 控制栏只占右半边或者悬浮 */
+        background: rgba(24, 24, 24, 0.95);
+        border-top: 1px solid #333;
+    }
+}
+
+/* 任务4 & 5：模态框样式 */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal.hidden {
+    display: none !important;
+}
+
+.modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.modal-content h3 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.setting-group {
+    background: rgba(255,255,255,0.05);
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.setting-group h4 {
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 5px;
+}
+
+.setting-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #ddd;
+}
+
+.setting-group select, .setting-group input[type="color"] {
+    background: #2a2a2a;
+    color: #fff;
+    border: 1px solid #444;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* 任务4：视觉特效 - 动态样式 */
+/* 背景效果 */
+.bg-blur {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    -webkit-filter: blur(20px);
+    filter: blur(20px);
+    opacity: 0.5;
+    background-size: cover;
+    background-position: center;
+}
+
+.bg-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    -webkit-animation: gradientBG 10s ease infinite;
+    animation: gradientBG 10s ease infinite;
+    opacity: 0.3;
+}
+
+@-webkit-keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.bg-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 50px 50px;
+    -webkit-animation: particleMove 10s linear infinite;
+    animation: particleMove 10s linear infinite;
+    opacity: 0.2;
+}
+
+@-webkit-keyframes particleMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+}
+@keyframes particleMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+}
+
+/* 歌词动效 */
+.lyric-effect-fade .lyric-line {
+    opacity: 0.5;
+    -webkit-transform: none;
+    transform: none;
+}
+.lyric-effect-fade .lyric-line.active {
+    opacity: 1;
+    text-shadow: 0 0 10px var(--lyric-color, #1db954);
+}
+
+.lyric-effect-scale .lyric-line {
+    -webkit-transition: -webkit-transform 0.3s ease, color 0.3s ease;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+.lyric-effect-scale .lyric-line.active {
+    -webkit-transform: scale(1.1);
+    transform: scale(1.1);
+    text-shadow: 0 0 10px var(--lyric-color, #1db954);
+}
+
+.lyric-effect-typewriter .lyric-line {
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
+    opacity: 0.5;
+}
+.lyric-effect-typewriter .lyric-line.active {
+    opacity: 1;
+    text-shadow: 0 0 10px var(--lyric-color, #1db954);
+    -webkit-animation: typewriter 2s steps(40, end) forwards;
+    animation: typewriter 2s steps(40, end) forwards;
+}
+
+@-webkit-keyframes typewriter {
+    from { max-width: 0; }
+    to { max-width: 100%; }
+}
+@keyframes typewriter {
+    from { max-width: 0; }
+    to { max-width: 100%; }
+}
+
+/* 任务5：导出进度条 */
+progress {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+progress::-webkit-progress-bar {
+    background-color: #444;
+    border-radius: 5px;
+}
+progress::-webkit-progress-value {
+    background-color: #1db954;
+    border-radius: 5px;
+}

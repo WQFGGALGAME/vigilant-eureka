@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机歌词视频工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 任务1：UI 框架 - 文件上传区域 -->
+        <div id="upload-section" class="section active">
+            <h2>导入媒体与歌词</h2>
+            <div class="upload-group">
+                <label for="media-upload">上传音频/视频 (必选):</label>
+                <input type="file" id="media-upload" accept="audio/*,video/*">
+            </div>
+            <div class="upload-group">
+                <label for="lyric-upload">上传歌词 (LRC/SRT):</label>
+                <input type="file" id="lyric-upload" accept=".lrc,.srt">
+                <div id="upload-progress" class="hidden">解析中...</div>
+            </div>
+            <button id="start-btn" disabled>开始播放</button>
+        </div>
+
+        <!-- 任务1：UI 框架 - 播放器和歌词显示区域 -->
+        <div id="player-section" class="section hidden">
+            <!-- 任务4：背景特效层 -->
+            <div id="bg-effect" class="hidden"></div>
+            
+            <!-- 媒体播放容器 -->
+            <div id="media-container"></div>
+            
+            <!-- 歌词显示容器 -->
+            <div id="lyric-container">
+                <div id="lyric-list">
+                    <div class="lyric-line">暂无歌词</div>
+                </div>
+            </div>
+
+            <!-- 控制面板 -->
+            <div id="controls">
+                <div class="progress-container">
+                    <span id="time-current">00:00</span>
+                    <input type="range" id="progress-bar" min="0" max="100" value="0" step="0.01">
+                    <span id="time-total">00:00</span>
+                </div>
+                <div class="buttons">
+                    <button id="play-pause-btn">播放</button>
+                    <div class="speed-control">
+                        <label for="speed-select">倍速:</label>
+                        <select id="speed-select">
+                            <option value="0.5">0.5x</option>
+                            <option value="0.75">0.75x</option>
+                            <option value="1" selected>1.0x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2.0x</option>
+                        </select>
+                    </div>
+                    <button id="settings-btn" class="secondary">设置</button>
+                    <button id="export-btn" class="secondary">导出</button>
+                    <button id="back-btn" class="secondary">返回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务4：设置面板 -->
+        <div id="settings-panel" class="modal hidden">
+            <div class="modal-content">
+                <h3>样式与特效设置</h3>
+                
+                <div class="setting-group">
+                    <h4>文本样式</h4>
+                    <label>字体: <select id="font-family">
+                        <option value="sans-serif">系统默认</option>
+                        <option value="serif">衬线体</option>
+                        <option value="monospace">等宽体</option>
+                        <option value="cursive">手写体</option>
+                    </select></label>
+                    <label>颜色: <input type="color" id="text-color" value="#1db954"></label>
+                    <label>大小: <input type="range" id="text-size" min="16" max="48" value="22"> <span id="text-size-val">22px</span></label>
+                </div>
+
+                <div class="setting-group">
+                    <h4>歌词动效</h4>
+                    <label>效果: <select id="lyric-effect">
+                        <option value="scale">缩放 (Scale)</option>
+                        <option value="fade">渐显 (Fade)</option>
+                        <option value="typewriter">打字机 (Typewriter)</option>
+                    </select></label>
+                </div>
+
+                <div class="setting-group">
+                    <h4>背景样式</h4>
+                    <label>背景: <select id="bg-style">
+                        <option value="none">纯黑</option>
+                        <option value="blur">媒体模糊 (Blur)</option>
+                        <option value="gradient">渐变 (Gradient)</option>
+                        <option value="particles">粒子效果 (Particles)</option>
+                    </select></label>
+                </div>
+
+                <button id="close-settings-btn">完成</button>
+            </div>
+        </div>
+
+        <!-- 任务5：导出面板 -->
+        <div id="export-panel" class="modal hidden">
+            <div class="modal-content">
+                <h3>导出视频</h3>
+                <div class="setting-group">
+                    <label>分辨率: <select id="export-resolution">
+                        <option value="720">720p</option>
+                        <option value="1080">1080p</option>
+                    </select></label>
+                    <label>帧率: <select id="export-fps">
+                        <option value="30">30 fps</option>
+                        <option value="60">60 fps</option>
+                    </select></label>
+                </div>
+                <div id="export-progress" class="hidden">
+                    <p>导出中: <span id="export-progress-text">0%</span></p>
+                    <progress id="export-progress-bar" value="0" max="100"></progress>
+                </div>
+                <div class="modal-buttons">
+                    <button id="start-export-btn">开始导出</button>
+                    <button id="close-export-btn" class="secondary">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <canvas id="export-canvas" class="hidden"></canvas>
+    <script src="app.js"></script>
+</body>
+</html>

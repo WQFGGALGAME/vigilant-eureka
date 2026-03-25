@@ -1,0 +1,36 @@
+# Tasks
+- [ ] Task 1: 项目初始化与UI基础框架搭建
+  - [ ] SubTask 1.1: 创建基础的HTML结构，配置Viewport以适配移动端
+  - [ ] SubTask 1.2: 编写响应式CSS样式，实现横竖屏自适应和移动端触摸交互优化
+- [ ] Task 2: 文件上传与解析模块开发
+  - [ ] SubTask 2.1: 实现文件上传组件（支持进度显示、格式校验）
+  - [ ] SubTask 2.2: 编写LRC和SRT文件解析器，提取时间戳与文本
+- [ ] Task 3: 核心播放器与歌词显示系统
+  - [ ] SubTask 3.1: 实现基于 requestAnimationFrame 的高精度时间轴控制
+  - [ ] SubTask 3.2: 开发播放、暂停、快进、快退及倍速（0.5x-2.0x）功能
+  - [ ] SubTask 3.3: 实现歌词的逐字/逐句精准渲染
+- [ ] Task 4: 视觉效果与自定义样式系统
+  - [ ] SubTask 4.1: 实现文字显示动画（淡入淡出、打字机、缩放）
+  - [ ] SubTask 4.2: 添加背景样式选项（模糊、渐变）
+  - [ ] SubTask 4.3: 集成高级视觉特效（粒子效果、光效，可使用Canvas或WebGL）
+  - [ ] SubTask 4.4: 提供字体、颜色、大小等自定义设置面板
+- [ ] Task 5: 视频录制与导出模块
+  - [ ] SubTask 5.1: 使用 MediaRecorder API 捕获 Canvas/DOM 动画流
+  - [ ] SubTask 5.2: 实现分辨率（720p/1080p）和帧率（30/60fps）控制
+  - [ ] SubTask 5.3: 实现视频封装与下载功能（MP4格式）
+- [ ] Task 6: 性能优化与兼容性测试
+  - [ ] SubTask 6.1: 优化内存管理，确保1000行以上大文件加载不崩溃
+  - [ ] SubTask 6.2: 在Safari、Chrome、微信内置浏览器进行兼容性修复
+  - [ ] SubTask 6.3: 性能测试，确保动画60fps和首屏加载<3秒
+- [ ] Task 7: 文档与交付物整理
+  - [ ] SubTask 7.1: 编写详细的使用说明文档（README.md）
+  - [ ] SubTask 7.2: 整理源代码，确保符合ES6+规范且注释完整
+  - [ ] SubTask 7.3: 录制演示视频和截取关键截图
+
+# Task Dependencies
+- [Task 2] depends on [Task 1]
+- [Task 3] depends on [Task 2]
+- [Task 4] depends on [Task 3]
+- [Task 5] depends on [Task 4]
+- [Task 6] depends on [Task 3], [Task 4], [Task 5]
+- [Task 7] depends on [Task 6]
