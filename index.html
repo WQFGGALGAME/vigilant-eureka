@@ -8,37 +8,70 @@
 </head>
 <body>
     <div id="app">
-        <!-- 任务1：UI 框架 - 文件上传区域 -->
+        <div id="status-message" class="status-message hidden" role="status" aria-live="polite"></div>
         <div id="upload-section" class="section active">
-            <h2>导入媒体与歌词</h2>
-            <div class="upload-group">
-                <label for="media-upload">上传音频/视频 (必选):</label>
-                <input type="file" id="media-upload" accept="audio/*,video/*">
+            <div class="hero-card">
+                <div class="hero-copy">
+                    <span class="eyebrow">Lyric Video Studio</span>
+                    <h1>把歌词做成更专业的短视频</h1>
+                    <p>支持逐字卡拉 OK、模板排版、拖拽上传、主题预设、自动记忆与更稳的导出流程。</p>
+                </div>
+                <div id="capability-badges" class="capability-badges"></div>
             </div>
-            <div class="upload-group">
-                <label for="lyric-upload">上传歌词 (LRC/SRT):</label>
-                <input type="file" id="lyric-upload" accept=".lrc,.srt">
-                <div id="upload-progress" class="hidden">解析中...</div>
-            </div>
-            <button id="start-btn" disabled>开始播放</button>
-        </div>
-
-        <!-- 任务1：UI 框架 - 播放器和歌词显示区域 -->
-        <div id="player-section" class="section hidden">
-            <!-- 任务4：背景特效层 -->
-            <div id="bg-effect" class="hidden"></div>
-            
-            <!-- 媒体播放容器 -->
-            <div id="media-container"></div>
-            
-            <!-- 歌词显示容器 -->
-            <div id="lyric-container">
-                <div id="lyric-list">
-                    <div class="lyric-line">暂无歌词</div>
+            <div id="drop-zone" class="drop-zone" tabindex="0" aria-label="拖拽上传区域">
+                <div class="drop-zone-copy">
+                    <h2>拖拽媒体和歌词到这里</h2>
+                    <p>也可以分别选择文件。支持同时拖入音视频与 LRC / SRT。</p>
+                </div>
+                <div class="upload-grid">
+                    <div class="upload-group">
+                        <label for="media-upload">上传音频/视频</label>
+                        <input type="file" id="media-upload" accept="audio/*,video/*">
+                        <span id="media-file-name" class="file-name">未选择媒体文件</span>
+                    </div>
+                    <div class="upload-group">
+                        <label for="lyric-upload">上传歌词</label>
+                        <input type="file" id="lyric-upload" accept=".lrc,.srt">
+                        <span id="lyric-file-name" class="file-name">未选择歌词文件</span>
+                    </div>
+                </div>
+                <div class="drop-zone-actions">
+                    <div id="upload-progress" class="upload-progress hidden">解析中...</div>
+                    <button id="start-btn" disabled>开始播放</button>
                 </div>
             </div>
-
-            <!-- 控制面板 -->
+            <div class="quick-panel">
+                <div class="quick-card">
+                    <strong>最近配置</strong>
+                    <span id="memory-state">尚未保存个性化配置</span>
+                </div>
+                <div class="quick-card">
+                    <strong>快捷键</strong>
+                    <span>空格播放 / ←→ 快进退 / Esc 关闭面板</span>
+                </div>
+            </div>
+        </div>
+        <div id="player-section" class="section hidden">
+            <div id="bg-effect" class="hidden"></div>
+            <div class="player-topbar">
+                <div class="player-summary">
+                    <strong id="active-theme-name">默认主题</strong>
+                    <span id="active-template-name">聚焦堆叠模板</span>
+                </div>
+                <div class="player-actions">
+                    <button id="settings-btn" class="secondary">设置</button>
+                    <button id="export-btn" class="secondary">导出</button>
+                    <button id="back-btn" class="secondary">返回</button>
+                </div>
+            </div>
+            <div id="media-container"></div>
+            <div id="lyric-stage" class="template-focus">
+                <div id="lyric-container" class="lyric-effect-scale">
+                    <div id="lyric-list">
+                        <div class="lyric-line">暂无歌词</div>
+                    </div>
+                </div>
+            </div>
             <div id="controls">
                 <div class="progress-container">
                     <span id="time-current">00:00</span>
@@ -47,8 +80,10 @@
                 </div>
                 <div class="buttons">
                     <button id="play-pause-btn">播放</button>
+                    <button id="rewind-btn" class="secondary">后退 5 秒</button>
+                    <button id="forward-btn" class="secondary">前进 5 秒</button>
                     <div class="speed-control">
-                        <label for="speed-select">倍速:</label>
+                        <label for="speed-select">倍速</label>
                         <select id="speed-select">
                             <option value="0.5">0.5x</option>
                             <option value="0.75">0.75x</option>
@@ -58,69 +93,112 @@
                             <option value="2">2.0x</option>
                         </select>
                     </div>
-                    <button id="settings-btn" class="secondary">设置</button>
-                    <button id="export-btn" class="secondary">导出</button>
-                    <button id="back-btn" class="secondary">返回</button>
                 </div>
             </div>
         </div>
-
-        <!-- 任务4：设置面板 -->
         <div id="settings-panel" class="modal hidden">
-            <div class="modal-content">
-                <h3>样式与特效设置</h3>
-                
-                <div class="setting-group">
-                    <h4>文本样式</h4>
-                    <label>字体: <select id="font-family">
-                        <option value="sans-serif">系统默认</option>
-                        <option value="serif">衬线体</option>
-                        <option value="monospace">等宽体</option>
-                        <option value="cursive">手写体</option>
-                    </select></label>
-                    <label>颜色: <input type="color" id="text-color" value="#1db954"></label>
-                    <label>大小: <input type="range" id="text-size" min="16" max="48" value="22"> <span id="text-size-val">22px</span></label>
+            <div class="modal-content wide">
+                <h3>专业设置</h3>
+                <div class="setting-grid">
+                    <div class="setting-group">
+                        <h4>文本样式</h4>
+                        <label>字体
+                            <select id="font-family">
+                                <option value="sans-serif">系统默认</option>
+                                <option value="serif">衬线体</option>
+                                <option value="monospace">等宽体</option>
+                                <option value="cursive">手写体</option>
+                            </select>
+                        </label>
+                        <label>主色
+                            <input type="color" id="text-color" value="#7cffa0">
+                        </label>
+                        <label>已唱色
+                            <input type="color" id="karaoke-color" value="#ffffff">
+                        </label>
+                        <label>字号
+                            <span class="range-with-value">
+                                <input type="range" id="text-size" min="18" max="56" value="26">
+                                <span id="text-size-val">26px</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h4>专业化</h4>
+                        <label>歌词动效
+                            <select id="lyric-effect">
+                                <option value="scale">缩放</option>
+                                <option value="fade">渐显</option>
+                                <option value="typewriter">打字机</option>
+                            </select>
+                        </label>
+                        <label>排版模板
+                            <select id="layout-template">
+                                <option value="focus">聚焦堆叠</option>
+                                <option value="cinema">电影字幕</option>
+                                <option value="stage">舞台海报</option>
+                            </select>
+                        </label>
+                        <label>卡拉 OK
+                            <select id="karaoke-mode">
+                                <option value="karaoke">逐字高亮</option>
+                                <option value="line">整句高亮</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h4>产品化</h4>
+                        <label>主题预设
+                            <select id="theme-preset">
+                                <option value="default">默认绿光</option>
+                                <option value="aurora">极光霓彩</option>
+                                <option value="sunset">日落暖金</option>
+                                <option value="mono">黑金极简</option>
+                            </select>
+                        </label>
+                        <label>背景样式
+                            <select id="bg-style">
+                                <option value="none">纯黑</option>
+                                <option value="blur">媒体模糊</option>
+                                <option value="gradient">动态渐变</option>
+                                <option value="particles">粒子效果</option>
+                            </select>
+                        </label>
+                        <label>配置记忆
+                            <button id="reset-memory-btn" class="secondary" type="button">重置最近配置</button>
+                        </label>
+                    </div>
                 </div>
-
-                <div class="setting-group">
-                    <h4>歌词动效</h4>
-                    <label>效果: <select id="lyric-effect">
-                        <option value="scale">缩放 (Scale)</option>
-                        <option value="fade">渐显 (Fade)</option>
-                        <option value="typewriter">打字机 (Typewriter)</option>
-                    </select></label>
-                </div>
-
-                <div class="setting-group">
-                    <h4>背景样式</h4>
-                    <label>背景: <select id="bg-style">
-                        <option value="none">纯黑</option>
-                        <option value="blur">媒体模糊 (Blur)</option>
-                        <option value="gradient">渐变 (Gradient)</option>
-                        <option value="particles">粒子效果 (Particles)</option>
-                    </select></label>
-                </div>
-
                 <button id="close-settings-btn">完成</button>
             </div>
         </div>
-
-        <!-- 任务5：导出面板 -->
         <div id="export-panel" class="modal hidden">
             <div class="modal-content">
                 <h3>导出视频</h3>
                 <div class="setting-group">
-                    <label>分辨率: <select id="export-resolution">
-                        <option value="720">720p</option>
-                        <option value="1080">1080p</option>
-                    </select></label>
-                    <label>帧率: <select id="export-fps">
-                        <option value="30">30 fps</option>
-                        <option value="60">60 fps</option>
-                    </select></label>
+                    <label>分辨率
+                        <select id="export-resolution">
+                            <option value="720">720p</option>
+                            <option value="1080">1080p</option>
+                        </select>
+                    </label>
+                    <label>帧率
+                        <select id="export-fps">
+                            <option value="30">30 fps</option>
+                            <option value="60">60 fps</option>
+                        </select>
+                    </label>
+                    <label>导出模板
+                        <select id="export-template">
+                            <option value="auto">跟随当前模板</option>
+                            <option value="focus">聚焦堆叠</option>
+                            <option value="cinema">电影字幕</option>
+                            <option value="stage">舞台海报</option>
+                        </select>
+                    </label>
                 </div>
                 <div id="export-progress" class="hidden">
-                    <p>导出中: <span id="export-progress-text">0%</span></p>
+                    <p>导出中 <span id="export-progress-text">0%</span></p>
                     <progress id="export-progress-bar" value="0" max="100"></progress>
                 </div>
                 <div class="modal-buttons">
@@ -131,6 +209,7 @@
         </div>
     </div>
     <canvas id="export-canvas" class="hidden"></canvas>
+    <script src="core.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
